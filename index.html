@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#f3f4f6" />
+  <title>Facturi</title>
+  <link id="manifest-link" rel="manifest" />
+  <style>
+    * { box-sizing: border-box; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; padding: 16px; background: #f3f4f6; color: #111827; }
+    .container { max-width: 480px; margin: 0 auto; padding-bottom: 30px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    h1 { font-size: 24px; margin: 0; }
+    .badge { font-size: 12px; background: #e0e7ff; color: #3730a3; padding: 4px 8px; border-radius: 99px; font-weight: 600; }
+    .card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    h2 { font-size: 18px; margin: 0 0 6px 0; }
+    .sub { font-size: 13px; color: #6b7280; margin: 0 0 14px 0; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #374151; }
+    input { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 16px; margin-bottom: 12px; background: #fff; }
+    button { touch-action: manipulation; cursor: pointer; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chip { background: #f3f4f6; border: 1px solid #e5e7eb; padding: 8px 12px; border-radius: 99px; font-size: 13px; }
+    .btn-primary { width: 100%; background: #2563eb; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 16px; font-weight: 600; }
+    .stats { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .stat-box { background: #fff; padding: 12px; border-radius: 12px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+    .stat-label { font-size: 12px; color: #6b7280; display: block; margin-bottom: 4px; }
+    .stat-val { font-size: 16px; font-weight: 700; }
+    .stat-val.danger { color: #dc2626; }
+    .stat-val.success { color: #16a34a; }
+    .filters { display: flex; gap: 6px; margin-bottom: 12px; }
+    .filter-btn { flex: 1; padding: 10px 8px; border: 1px solid #d1d5db; background: #fff; border-radius: 8px; font-size: 13px; font-weight: 600; }
+    .filter-btn.active { background: #111827; color: #fff; border-color: #111827; }
+    .bill-item { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid #2563eb; }
+    .bill-item.urgent { border-left-color: #dc2626; background: #fef2f2; }
+    .bill-item.paid { border-left-color: #16a34a; opacity: 0.7; }
+    .bill-info h3 { margin: 0 0 4px 0; font-size: 16px; }
+    .bill-meta { font-size: 13px; color: #4b5563; }
+    .bill-amount { font-size: 17px; font-weight: 700; margin-top: 4px; }
+    .bill-actions { display: flex; flex-direction: column; gap: 6px; }
+    .btn-pay { background: #16a34a; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+    .btn-del { background: #fee2e2; color: #b91c1c; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; }
+    .empty { text-align: center; color: #6b7280; padding: 24px; font-size: 14px; }
+    .backup-bar { display: flex; gap: 8px; margin-top: 24px; }
+    .btn-sec { flex: 1; background: #e5e7eb; color: #374151; border: none; padding: 12px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Facturi</h1>
+      <span class="badge">Salvare locală</span>
+    </header>
+    <div class="card">
+      <h2>Adaugă factură</h2>
+      <p class="sub">Datele se salvează automat pe telefon.</p>
+      <label>Numele furnizorului</label>
+      <input type="text" id="provider" placeholder="Ex: Engie, Digi..." />
+      <div class="chips">
+        <button type="button" class="chip" onclick="setProvider('Engie')">Engie</button>
+        <button type="button" class="chip" onclick="setProvider('Digi')">Digi</button>
+        <button type="button" class="chip" onclick="setProvider('Orange')">Orange</button>
+        <button type="button" class="chip" onclick="setProvider('HidroElectrica')">Hidro</button>
+        <button type="button" class="chip" onclick="setProvider('Întreținere')">Întreținere</button>
+        <button type="button" class="chip" onclick="setProvider('CASCO Andrei')">CASCO Andrei</button>
+        <button type="button" class="chip" onclick="setProvider('CASCO Dan')">CASCO Dan</button>
+        <button type="button" class="chip" onclick="setProvider('RCA Andrei')">RCA Andrei</button>
+        <button type="button" class="chip" onclick="setProvider('RCA Dan')">RCA Dan</button>
+        <button type="button" class="chip" onclick="setProvider('PAD')">PAD</button>
+        <button type="button" class="chip" onclick="setProvider('Asigurare casă')">Asigurare casă</button>
+      </div>
+      <label>Suma de plată (lei)</label>
+      <input type="number" id="amount" step="0.01" placeholder="0.00" />
+      <label>Data scadentă</label>
+      <input type="date" id="dueDate" />
+      <button type="button" class="btn-primary" onclick="addBill()">+ Adaugă factura</button>
+    </div>
+    <div class="stats">
+      <div class="stat-box">
+        <span class="stat-label">Total de plată</span>
+        <span class="stat-val" id="totalUnpaid">0,00 lei</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Sub 3 zile</span>
+        <span class="stat-val danger" id="urgentCount">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Plătite</span>
+        <span class="stat-val success" id="paidCount">0</span>
+      </div>
+    </div>
+    <div class="filters">
+      <button type="button" class="filter-btn active" onclick="setFilter('unpaid', this)">Neplătite</button>
+      <button type="button" class="filter-btn" onclick="setFilter('urgent', this)">Urgente</button>
+      <button type="button" class="filter-btn" onclick="setFilter('paid', this)">Plătite</button>
+      <button type="button" class="filter-btn" onclick="setFilter('all', this)">Toate</button>
+    </div>
+    <div id="billsList"></div>
+    <div class="backup-bar">
+      <button type="button" class="btn-sec" onclick="exportData()">Salvează copie</button>
+      <button type="button" class="btn-sec" onclick="document.getElementById('importFile').click()">Încarcă copie</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+    </div>
+  </div>
+  <script>
+// --- SFÂRȘIT PARTEA 1 ---
+// --- ÎNCEPUT PARTEA 2 ---
+    (function setupPWA() {
+      const svgIcon = '<svg xmlns="http://w3.org" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#2563eb"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="240" font-weight="bold">F</text></svg>';
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+      const manifest = {
+        name: 'Facturi și plăți',
+        short_name: 'Facturi',
+        start_url: window.location.href,
+        display: 'standalone',
+        background_color: '#f3f4f6',
+        theme_color: '#2563eb',
+        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+      };
+      const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+      document.getElementById('manifest-link').setAttribute('href', manifestDataUrl);
+    })();
+
+    let bills = JSON.parse(localStorage.getItem('facturi_app_v1') || '[]');
+    let currentFilter = 'unpaid';
+
+    function saveBills() {
+      localStorage.setItem('facturi_app_v1', JSON.stringify(bills));
+    }
+
+    function setProvider(name) {
+      document.getElementById('provider').value = name;
+    }
+
+    function addBill() {
+      const provider = document.getElementById('provider').value.trim();
+      const amount = parseFloat(document.getElementById('amount').value);
+      const dueDate = document.getElementById('dueDate').value;
+      if (!provider || isNaN(amount) || amount <= 0 || !dueDate) {
+        alert('Completează furnizorul, suma și data scadentă!');
+        return;
+      }
+      bills.push({ id: Date.now(), provider: provider, amount: amount, dueDate: dueDate, paid: false });
+      saveBills();
+      document.getElementById('provider').value = '';
+      document.getElementById('amount').value = '';
+      document.getElementById('dueDate').value = '';
+      render();
+    }
+
+    function togglePaid(id) {
+      bills = bills.map(function(b) { return b.id === id ? Object.assign({}, b, { paid: !b.paid }) : b; });
+      saveBills();
+      render();
+    }
+
+    function deleteBill(id) {
+      if (confirm('Ștergi această factură?')) {
+        bills = bills.filter(function(b) { return b.id !== id; });
+        saveBills();
+        render();
+      }
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      render();
+    }
+
+    function getDaysLeft(dateStr) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const due = new Date(dateStr);
+      due.setHours(0, 0, 0, 0);
+      return Math.round((due - today) / 86400000);
+    }
+
+    function render() {
+      let totalUnpaid = 0, urgentCount = 0, paidCount = 0;
+      bills.forEach(function(b) {
+        if (b.paid) { paidCount++; }
+        else {
+          totalUnpaid += b.amount;
+          if (getDaysLeft(b.dueDate) <= 3) urgentCount++;
+        }
+      });
+      document.getElementById('totalUnpaid').textContent = totalUnpaid.toFixed(2).replace('.', ',') + ' lei';
+      document.getElementById('urgentCount').textContent = urgentCount;
+      document.getElementById('paidCount').textContent = paidCount;
+
+      const sorted = bills.slice().sort(function(a, b) { return new Date(a.dueDate) - new Date(b.dueDate); });
+      const filtered = sorted.filter(function(b) {
+        if (currentFilter === 'unpaid') return !b.paid;
+        if (currentFilter === 'urgent') return !b.paid && getDaysLeft(b.dueDate) <= 3;
+        if (currentFilter === 'paid') return b.paid;
+        return true;
+      });
+
+      const listEl = document.getElementById('billsList');
+      listEl.innerHTML = '';
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty">Nicio factură în această categorie.</div>';
+        return;
+      }
+
+      filtered.forEach(function(b) {
+        const days = getDaysLeft(b.dueDate);
+        const isUrgent = !b.paid && days <= 3;
+        let statusText = 'Scadentă: ' + b.dueDate;
+        if (!b.paid) {
+          if (days < 0) statusText += ' (Întârziată cu ' + Math.abs(days) + ' zile!)';
+          else if (days === 0) statusText += ' (Azi!)';
+          else statusText += ' (în ' + days + ' zile)';
+        } else { statusText += ' (Achitată)'; }
+
+        const item = document.createElement('div');
+        item.className = 'bill-item ' + (b.paid ? 'paid' : (isUrgent ? 'urgent' : ''));
+        item.innerHTML = '<div class="bill-info"><h3>' + b.provider + '</h3><div class="bill-meta">' + statusText + '</div><div class="bill-amount">' + b.amount.toFixed(2).replace('.', ',') + ' lei</div></div><div class="bill-actions"><button type="button" class="btn-pay" onclick="togglePaid(' + b.id + ')">' + (b.paid ? 'Anulează' : 'Plătită') + '</button><button type="button" class="btn-del" onclick="deleteBill(' + b.id + ')">Șterge</button></div>';
+        listEl.appendChild(item);
+      });
+    }
+
+    function exportData() {
+      const a = document.createElement('a');
+      a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(bills));
+      a.download = 'backup_facturi.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported)) { bills = imported; saveBills(); render(); alert('Facturile au fost restaurate!'); }
+        } catch (err) { alert('Fișier invalid!'); }
+      };
+      reader.readAsText(file);
+    }
+
+    render();
+  </script>
+</body>
+</html>
